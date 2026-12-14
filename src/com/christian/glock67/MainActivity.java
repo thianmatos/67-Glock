@@ -114,6 +114,29 @@ public class MainActivity extends Activity {
         header.addView(statusTv, stLp);
         root.addView(header);
 
+        // Tutorial de primeira abertura: bloco no painel (opcional, app também abre pela gaveta)
+        if (!sp().getBoolean("tutorial_visto", false)) {
+            final LinearLayout tutCard = card();
+            tutCard.addView(section("Dica: bloco no painel de notificações"));
+            PanelTutorialView tutImg = new PanelTutorialView(this);
+            tutCard.addView(tutImg, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, (int) dp(210)));
+            tutCard.addView(text("Você também pode ligar e desligar a mira sem abrir o app:\n"
+                    + "1. Deslize o painel de notificações pra baixo (duas vezes).\n"
+                    + "2. Toque em editar botões/blocos (lápis ou \"+\").\n"
+                    + "3. Adicione o bloco \u201c67 Glock\u201d ao painel.\n"
+                    + "Depois: toque no bloco liga/desliga a mira; segurar abre esta configuração. "
+                    + "E o app continua na sua tela de aplicativos, se preferir abrir por lá.",
+                    13, false, cSub));
+            Button okBtn = pill("Entendi", Color.rgb(34,197,94), Color.WHITE);
+            okBtn.setOnClickListener(v -> {
+                sp().edit().putBoolean("tutorial_visto", true).apply();
+                tutCard.setVisibility(View.GONE);
+            });
+            tutCard.addView(okBtn);
+            root.addView(tutCard);
+        }
+
         // Prévia
         LinearLayout card = card();
         card.addView(section("Prévia da mira"));
@@ -151,9 +174,19 @@ public class MainActivity extends Activity {
 
         LinearLayout howCard = card();
         howCard.addView(section("Como funciona"));
-        howCard.addView(text("Adicione o bloco \u201c67 Glock\u201d no painel de controle da Samsung "
-                + "(deslize o painel pra baixo \u2192 lápis/editar botões \u2192 arraste o 67 Glock). "
-                + "Toque no bloco liga/desliga a mira; segurar o bloco abre esta configuração.",
+        howCard.addView(text("O app abre pela sua tela de aplicativos, como qualquer outro. "
+                + "Mas dá pra ligar e desligar a mira ainda mais rápido pelo painel de notificações:",
+                13, false, cSub));
+        PanelTutorialView howImg = new PanelTutorialView(this);
+        LinearLayout.LayoutParams howImgLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, (int) dp(210));
+        howImgLp.setMargins(0, (int) dp(8), 0, (int) dp(8));
+        howCard.addView(howImg, howImgLp);
+        howCard.addView(text("1. Deslize o painel de notificações pra baixo (duas vezes).\n"
+                + "2. Toque em editar botões/blocos (lápis ou \"+\").\n"
+                + "3. Adicione o bloco \u201c67 Glock\u201d ao painel.\n"
+                + "Toque no bloco liga/desliga a mira; segurar o bloco abre esta configuração. "
+                + "Funciona na maioria dos Android (Samsung, Pixel, Xiaomi, Motorola, Realme…).",
                 13, false, cSub));
         root.addView(howCard);
 
