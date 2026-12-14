@@ -81,6 +81,13 @@ public class MainActivity extends Activity {
         hg.setCornerRadius(dp(28));
         header.setBackground(hg);
         header.setElevation(dp(3));
+        // Linha do topo: pistola a esquerda, "67 Glock" a direita dela.
+        LinearLayout topRow = new LinearLayout(this);
+        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout logoCol = new LinearLayout(this);
+        logoCol.setOrientation(LinearLayout.VERTICAL);
+        logoCol.setGravity(Gravity.CENTER_HORIZONTAL);
         ImageView logo = new ImageView(this);
         logo.setImageResource(dark ? R.drawable.logo_white : R.drawable.logo_black);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -88,21 +95,22 @@ public class MainActivity extends Activity {
         logo.setPadding((int)dp(6),(int)dp(6),(int)dp(6),(int)dp(6));
         logo.setContentDescription("67 Glock — toque pra verificar atualização");
         logo.setOnClickListener(v -> updater.logoTap());
-        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams((int)dp(124),(int)dp(104));
-        logoLp.setMargins(0,0,0,(int)dp(12));
-        header.addView(logo, logoLp);
-        TextView chip = text("  Configuração  ", 12, true, cChipText);
-        GradientDrawable chipBg = new GradientDrawable();
-        chipBg.setColor(dark ? Color.argb(60,255,255,255) : Color.argb(200,255,255,255)); chipBg.setCornerRadius(dp(999));
-        chip.setBackground(chipBg);
-        chip.setPadding((int)dp(10),(int)dp(4),(int)dp(10),(int)dp(4));
-        LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        header.addView(chip, chipLp);
+        logoCol.addView(logo, new LinearLayout.LayoutParams((int)dp(124),(int)dp(104)));
+        TextView updateTv = text("Clicar para atualizar", 12, true, cChipText);
+        updateTv.setGravity(Gravity.CENTER);
+        updateTv.setPadding((int)dp(8),(int)dp(6),(int)dp(8),(int)dp(6));
+        updateTv.setContentDescription("Clicar para atualizar");
+        updateTv.setOnClickListener(v -> updater.logoTap());
+        logoCol.addView(updateTv);
+        topRow.addView(logoCol);
+        LinearLayout titleCol = new LinearLayout(this);
+        titleCol.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams titleColLp = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        titleColLp.setMargins((int)dp(14),0,0,0);
         TextView title = text("67 Glock", 36, true, dark ? Color.WHITE : Color.rgb(15,23,42));
-        title.setPadding(0,(int)dp(10),0,0);
-        header.addView(title);
-        header.addView(text("Sua mira flutuante · By @thianmatos", 14, false, dark ? Color.rgb(203,213,225) : Color.rgb(71,85,105)));
+        titleCol.addView(title);
+        titleCol.addView(text("Sua mira flutuante · By @thianmatos", 14, false, dark ? Color.rgb(203,213,225) : Color.rgb(71,85,105)));
         statusTv = text("", 13, true, cChipText);
         GradientDrawable stBg = new GradientDrawable();
         stBg.setColor(dark ? Color.argb(60,255,255,255) : Color.argb(210,255,255,255)); stBg.setCornerRadius(dp(999));
@@ -111,7 +119,9 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams stLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         stLp.setMargins(0,(int)dp(12),0,0);
-        header.addView(statusTv, stLp);
+        titleCol.addView(statusTv, stLp);
+        topRow.addView(titleCol, titleColLp);
+        header.addView(topRow);
         root.addView(header);
 
         // Tutorial automatico so na primeira obtencao do app (instalacao nova);
