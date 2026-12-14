@@ -114,8 +114,9 @@ public class MainActivity extends Activity {
         header.addView(statusTv, stLp);
         root.addView(header);
 
-        // Tutorial de primeira abertura: bloco no painel (opcional, app também abre pela gaveta)
-        if (!sp().getBoolean("tutorial_visto", false)) {
+        // Tutorial automatico so na primeira obtencao do app (instalacao nova);
+        // quem atualizou nao ve. Rever: Configuracoes > Tutorial painel de controle.
+        if (Prefs.shouldShowTutorial(this)) {
             final LinearLayout tutCard = card();
             tutCard.addView(section("Dica: bloco no painel de notificações"));
             PanelTutorialView tutImg = new PanelTutorialView(this);

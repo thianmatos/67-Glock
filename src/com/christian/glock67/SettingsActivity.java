@@ -1,6 +1,7 @@
 package com.christian.glock67;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -70,6 +71,18 @@ public class SettingsActivity extends Activity {
         temaCard.addView(option("Seguir o sistema", tema == 0, () -> setTema(0)));
         root.addView(temaCard);
 
+        // Tutorial do bloco no painel, pra rever quando quiser
+        LinearLayout tutorialCard = card();
+        tutorialCard.addView(section("Tutorial"));
+        tutorialCard.addView(text("Veja de novo como adicionar o bloco do 67 Glock "
+                + "no painel de notificações pra ligar e desligar a mira sem abrir o app.",
+                13, false, cSub));
+        Button tutorialBtn = pill("Tutorial painel de controle",
+                dark ? Color.rgb(37,99,235) : Color.rgb(15,23,42), Color.WHITE);
+        tutorialBtn.setOnClickListener(v -> showPanelTutorial());
+        tutorialCard.addView(tutorialBtn);
+        root.addView(tutorialCard);
+
         // Espaço reservado pras próximas configurações
         LinearLayout soonCard = card();
         soonCard.addView(section("Em breve"));
@@ -82,6 +95,32 @@ public class SettingsActivity extends Activity {
         root.addView(back);
 
         setContentView(scroll);
+    }
+
+    private void showPanelTutorial() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding((int) dp(18), (int) dp(14), (int) dp(18), (int) dp(6));
+        box.setBackgroundColor(cCard);
+        PanelTutorialView img = new PanelTutorialView(this);
+        box.addView(img, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, (int) dp(210)));
+        box.addView(text("Você também pode ligar e desligar a mira sem abrir o app:\n"
+                + "1. Deslize o painel de notificações pra baixo (duas vezes).\n"
+                + "2. Toque em editar botões/blocos (lápis ou \"+\").\n"
+                + "3. Adicione o bloco \u201c67 Glock\u201d ao painel.\n"
+                + "Depois: toque no bloco liga/desliga a mira; segurar abre a configuração. "
+                + "E o app continua na sua tela de aplicativos, se preferir abrir por lá.",
+                14, false, cSub));
+        ScrollView sv = new ScrollView(this);
+        sv.addView(box);
+        new AlertDialog.Builder(this, dark
+                        ? android.R.style.Theme_Material_Dialog_Alert
+                        : android.R.style.Theme_Material_Light_Dialog_Alert)
+                .setTitle("Tutorial painel de controle")
+                .setView(sv)
+                .setPositiveButton("Entendi", null)
+                .show();
     }
 
     private void setTema(int tema) {
