@@ -76,12 +76,9 @@ public class MainActivity extends Activity {
         ImageView logo = new ImageView(this);
         logo.setImageResource(night ? R.drawable.logo_white : R.drawable.logo_black);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        GradientDrawable logoBg = new GradientDrawable();
-        logoBg.setColor(night ? Color.rgb(15,23,42) : Color.WHITE); logoBg.setCornerRadius(dp(16));
-        logo.setBackground(logoBg); logo.setClipToOutline(true);
         logo.setContentDescription("67 Glock — toque pra verificar atualização");
         logo.setOnClickListener(v -> updater.logoTap());
-        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams((int)dp(84),(int)dp(67));
+        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams((int)dp(110),(int)dp(90));
         logoLp.setMargins(0,0,0,(int)dp(12));
         header.addView(logo, logoLp);
         TextView chip = text("  Configuração  ", 12, true, Color.rgb(30,64,175));
@@ -278,7 +275,6 @@ public class MainActivity extends Activity {
                 + "Alguns jogos bloqueiam sobreposição ou tratam mira externa como vantagem "
                 + "injusta — uso por sua conta.", 12, false, Color.rgb(148,163,184)));
 
-        frame.addView(bottomNav());
         setContentView(frame);
         refreshPreview();
         refreshHeader();
@@ -304,51 +300,6 @@ public class MainActivity extends Activity {
         }
         OverlayService.toggle(this);
         refreshHeader();
-    }
-
-    private View bottomNav() {
-        LinearLayout wrap = new LinearLayout(this);
-        wrap.setOrientation(LinearLayout.HORIZONTAL);
-        wrap.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout nav = new LinearLayout(this);
-        nav.setOrientation(LinearLayout.HORIZONTAL);
-        nav.setGravity(Gravity.CENTER);
-        nav.setPadding((int)dp(10),(int)dp(8),(int)dp(10),(int)dp(8));
-        GradientDrawable navBg = new GradientDrawable();
-        navBg.setColor(Color.WHITE); navBg.setCornerRadius(dp(999));
-        nav.setBackground(navBg); nav.setElevation(dp(8));
-        nav.addView(navBtn("\u2302", v -> scrollView.smoothScrollTo(0, 0)));
-        nav.addView(navBtn("\u25ce", v -> scrollTo(stylesAnchor)));
-        nav.addView(navBtn("\u2261", v -> scrollTo(ajustesAnchor)));
-        wrap.addView(nav);
-        Button action = new Button(this);
-        action.setText("\u23fb"); action.setTextSize(22); action.setTextColor(Color.WHITE);
-        action.setAllCaps(false);
-        GradientDrawable ab = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.rgb(56,189,248), Color.rgb(37,99,235)});
-        ab.setShape(GradientDrawable.OVAL);
-        action.setBackground(ab); action.setElevation(dp(8));
-        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams((int)dp(58),(int)dp(58));
-        alp.setMargins((int)dp(12),0,0,0);
-        action.setLayoutParams(alp);
-        action.setOnClickListener(v -> togglePower());
-        wrap.addView(action);
-        FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
-        flp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        flp.setMargins(0,0,0,(int)dp(18));
-        wrap.setLayoutParams(flp);
-        return wrap;
-    }
-
-    private Button navBtn(String glyph, View.OnClickListener click) {
-        Button b = new Button(this);
-        b.setText(glyph); b.setTextSize(20); b.setAllCaps(false);
-        b.setTextColor(Color.rgb(51,65,85));
-        b.setBackgroundColor(Color.TRANSPARENT);
-        b.setLayoutParams(new LinearLayout.LayoutParams((int)dp(56),(int)dp(44)));
-        b.setOnClickListener(click);
-        return b;
     }
 
     private void scrollTo(View anchor) {
