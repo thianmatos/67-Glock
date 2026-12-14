@@ -6,6 +6,8 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.view.View;
@@ -71,9 +73,14 @@ public class PanelTutorialView extends View {
                 p.setColor(Color.WHITE);
                 cv.drawCircle(cx, cy, r, p);
                 if (tileIcon != null) {
+                    // O glyph do tile e branco (pro painel tingir); sobre o circulo
+                    // branco da ilustracao ele precisa ser escuro, senao some.
+                    Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                    iconPaint.setColorFilter(new PorterDuffColorFilter(
+                            Color.rgb(34, 36, 40), PorterDuff.Mode.SRC_IN));
                     float s = r * 1.5f;
                     cv.drawBitmap(tileIcon, null,
-                            new RectF(cx - s/2, cy - s/2, cx + s/2, cy + s/2), p);
+                            new RectF(cx - s/2, cy - s/2, cx + s/2, cy + s/2), iconPaint);
                 }
             } else {
                 p.setStyle(Paint.Style.FILL);
@@ -88,7 +95,12 @@ public class PanelTutorialView extends View {
             p.setTextSize(dp(10.5f));
             p.setTextAlign(Paint.Align.CENTER);
             String lab = labels[i];
-            if (lab.length() > 11) lab = lab.substring(0, 10) + "…";
+            float ts = dp(10.5f);
+            p.setTextSize(ts);
+            while (p.measureText(lab) > cellW - dp(6) && ts > dp(7.5f)) {
+                ts -= dp(0.5f);
+                p.setTextSize(ts);
+            }
             cv.drawText(lab, cx, cy + r + dp(16), p);
         }
     }

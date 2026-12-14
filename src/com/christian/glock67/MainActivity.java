@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
         scrollView = scroll;
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding((int) dp(18), (int) dp(44), (int) dp(18), (int) dp(110));
+        root.setPadding((int) dp(18), (int) dp(44), (int) dp(18), (int) dp(40));
         scroll.addView(root);
         frame.addView(scroll, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
@@ -173,30 +173,17 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(this, SettingsActivity.class)));
         root.addView(settingsBtn);
 
-        LinearLayout howCard = card();
-        howCard.addView(section("Como funciona"));
-        howCard.addView(text("O app abre pela sua tela de aplicativos, como qualquer outro. "
-                + "Mas dá pra ligar e desligar a mira ainda mais rápido pelo painel de notificações:",
-                13, false, cSub));
-        PanelTutorialView howImg = new PanelTutorialView(this);
-        LinearLayout.LayoutParams howImgLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, (int) dp(210));
-        howImgLp.setMargins(0, (int) dp(8), 0, (int) dp(8));
-        howCard.addView(howImg, howImgLp);
-        howCard.addView(text("1. Deslize o painel de notificações pra baixo (duas vezes).\n"
-                + "2. Toque em editar botões/blocos (lápis ou \"+\").\n"
-                + "3. Adicione o bloco \u201c67 Glock\u201d ao painel.\n"
-                + "Toque no bloco liga/desliga a mira; segurar o bloco abre esta configuração. "
-                + "Funciona na maioria dos Android (Samsung, Pixel, Xiaomi, Motorola, Realme…).",
-                13, false, cSub));
-        root.addView(howCard);
-
         // Estilos
         LinearLayout stylesCard = card();
         stylesAnchor = stylesCard;
         stylesCard.addView(section("Estilo da mira"));
         GridLayout grid = new GridLayout(this);
         grid.setColumnCount(4);
+        // Celula calculada pela largura real da tela (raiz 36dp + card 28dp de respiro),
+        // pra grade nunca vazar pela direita em telas estreitas.
+        float availDp = getResources().getDisplayMetrics().widthPixels
+                / getResources().getDisplayMetrics().density - 64f;
+        float cellW = Math.max(48f, availDp / 4f - 8f);
         for (int i = 0; i < CrosshairView.STYLES; i++) {
             final int idx = i;
             CrosshairView mini = new CrosshairView(this);
@@ -205,7 +192,7 @@ public class MainActivity extends Activity {
             mini.setBackground(miniBg); mini.setClipToOutline(true);
             mini.configure(idx, Prefs.color(this), dp(30), dp(2), 0, 255, "");
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
-            lp.width = (int) dp(76); lp.height = (int) dp(64);
+            lp.width = (int) dp(cellW); lp.height = (int) dp(cellW * 0.84f);
             lp.setMargins((int) dp(4), (int) dp(4), (int) dp(4), (int) dp(4));
             mini.setLayoutParams(lp);
             mini.setOnClickListener(v -> {
