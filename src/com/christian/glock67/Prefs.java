@@ -21,4 +21,14 @@ public final class Prefs {
     public static int dx(Context c) { return get(c).getInt("dx", 0); }
     public static int dy(Context c) { return get(c).getInt("dy", 0); }
     public static String png(Context c) { return get(c).getString("png", ""); }
+    // tema: 0 = seguir sistema, 1 = claro, 2 = escuro (padrao claro na 1a abertura)
+    public static int tema(Context c) { return get(c).getInt("tema", 1); }
+    public static boolean isDark(Context c) {
+        int t = tema(c);
+        if (t == 2) return true;
+        if (t == 1) return false;
+        return (c.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    }
 }

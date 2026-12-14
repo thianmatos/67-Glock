@@ -1,0 +1,147 @@
+package com.christian.glock67;
+
+import android.app.Activity;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+public class SettingsActivity extends Activity {
+    private boolean dark;
+    private int cBg, cCard, cText, cSub, cChipText, cValBg;
+
+    private float dp(float v) { return v * getResources().getDisplayMetrics().density; }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        dark = Prefs.isDark(this);
+        cBg = dark ? Color.rgb(11,17,32) : Color.rgb(244,247,250);
+        cCard = dark ? Color.rgb(23,32,51) : Color.WHITE;
+        cText = dark ? Color.rgb(241,245,249) : Color.rgb(17,24,39);
+        cSub = dark ? Color.rgb(148,163,184) : Color.rgb(100,116,139);
+        cChipText = dark ? Color.rgb(147,197,253) : Color.rgb(30,64,175);
+        cValBg = dark ? Color.rgb(30,58,95) : Color.rgb(219,234,254);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(cBg);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding((int) dp(18), (int) dp(18), (int) dp(18), (int) dp(40));
+        scroll.addView(root);
+
+        // Cabeçalho no mesmo estilo da tela principal
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding((int) dp(22), (int) dp(22), (int) dp(22), (int) dp(24));
+        GradientDrawable hg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                dark ? new int[]{Color.rgb(6,46,38), Color.rgb(17,38,71), Color.rgb(23,48,92)}
+                     : new int[]{Color.rgb(209,250,229), Color.rgb(219,234,254), Color.rgb(191,219,254)});
+        hg.setCornerRadius(dp(28));
+        header.setBackground(hg);
+        header.setElevation(dp(3));
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(dark ? R.drawable.logo_white : R.drawable.logo_black);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logo.setContentDescription("67 Glock");
+        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams((int) dp(110), (int) dp(90));
+        logoLp.setMargins(0, 0, 0, (int) dp(12));
+        header.addView(logo, logoLp);
+        TextView title = text("Configurações", 32, true, dark ? Color.WHITE : Color.rgb(15,23,42));
+        header.addView(title);
+        header.addView(text("67 Glock · By @thianmatos", 14, false,
+                dark ? Color.rgb(203,213,225) : Color.rgb(71,85,105)));
+        root.addView(header);
+
+        // Modo escuro
+        LinearLayout temaCard = card();
+        temaCard.addView(section("Modo escuro"));
+        temaCard.addView(text("Escolha a aparência do app. A mira sobre os jogos não muda.",
+                13, false, cSub));
+        int tema = Prefs.tema(this);
+        temaCard.addView(option("Claro", tema == 1, () -> setTema(1)));
+        temaCard.addView(option("Escuro", tema == 2, () -> setTema(2)));
+        temaCard.addView(option("Seguir o sistema", tema == 0, () -> setTema(0)));
+        root.addView(temaCard);
+
+        // Espaço reservado pras próximas configurações
+        LinearLayout soonCard = card();
+        soonCard.addView(section("Em breve"));
+        soonCard.addView(text("Novas opções do 67 Glock vão aparecer aqui nas próximas atualizações.",
+                13, false, cSub));
+        root.addView(soonCard);
+
+        Button back = pill("Voltar", dark ? Color.rgb(37,99,235) : Color.rgb(15,23,42), Color.WHITE);
+        back.setOnClickListener(v -> finish());
+        root.addView(back);
+
+        setContentView(scroll);
+    }
+
+    private void setTema(int tema) {
+        if (Prefs.tema(this) == tema) return;
+        Prefs.get(this).edit().putInt("tema", tema).apply();
+        Toast.makeText(this, tema == 2 ? "Modo escuro ligado"
+                : tema == 1 ? "Modo claro ligado" : "Seguindo o tema do sistema",
+                Toast.LENGTH_SHORT).show();
+        recreate();
+    }
+
+    private Button option(String label, boolean selected, Runnable action) {
+        Button btn = pill((selected ? "●  " : "○  ") + label,
+                selected ? (dark ? Color.rgb(37,99,235) : Color.rgb(15,23,42)) : cValBg,
+                selected ? Color.WHITE : cText);
+        btn.setGravity(Gravity.CENTER);
+        btn.setOnClickListener(v -> action.run());
+        return btn;
+    }
+
+    private TextView text(String s, int sp, boolean bold, int color) {
+        TextView t = new TextView(this);
+        t.setText(s); t.setTextSize(sp); t.setTextColor(color);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setPadding(0, (int) dp(4), 0, (int) dp(4));
+        return t;
+    }
+
+    private TextView section(String s) {
+        TextView t = text(s, 18, true, cText);
+        t.setPadding(0, (int) dp(2), 0, (int) dp(8));
+        return t;
+    }
+
+    private LinearLayout card() {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        l.setPadding((int) dp(14), (int) dp(14), (int) dp(14), (int) dp(14));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(cCard);
+        bg.setCornerRadius(dp(24));
+        l.setBackground(bg);
+        l.setElevation(dp(4));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, (int) dp(14), 0, (int) dp(14));
+        l.setLayoutParams(lp);
+        return l;
+    }
+
+    private Button pill(String s, int bgColor, int fg) {
+        Button b = new Button(this);
+        b.setText(s); b.setTextColor(fg); b.setAllCaps(false); b.setTextSize(16);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(bgColor); bg.setCornerRadius(dp(999));
+        b.setBackground(bg);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, (int) dp(52));
+        lp.setMargins(0, (int) dp(6), 0, (int) dp(6));
+        b.setLayoutParams(lp);
+        return b;
+    }
+}

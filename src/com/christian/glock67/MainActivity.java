@@ -35,6 +35,8 @@ public class MainActivity extends Activity {
     private ScrollView scrollView;
     private Updater updater;
     private View stylesAnchor, ajustesAnchor;
+    private boolean dark, builtDark;
+    private int cBg, cCard, cText, cSub, cMuted, cChipText, cValBg;
     private final int[] COLORS = {
         Color.rgb(34,197,94), Color.rgb(239,68,68), Color.rgb(59,130,246),
         Color.rgb(234,179,8), Color.rgb(168,85,247), Color.rgb(236,72,153),
@@ -50,8 +52,16 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7);
         }
         updater = new Updater(this);
+        dark = Prefs.isDark(this); builtDark = dark;
+        cBg = dark ? Color.rgb(11,17,32) : Color.rgb(244,247,250);
+        cCard = dark ? Color.rgb(23,32,51) : Color.WHITE;
+        cText = dark ? Color.rgb(241,245,249) : Color.rgb(17,24,39);
+        cSub = dark ? Color.rgb(148,163,184) : Color.rgb(100,116,139);
+        cMuted = dark ? Color.rgb(100,116,139) : Color.rgb(148,163,184);
+        cChipText = dark ? Color.rgb(147,197,253) : Color.rgb(30,64,175);
+        cValBg = dark ? Color.rgb(30,58,95) : Color.rgb(219,234,254);
         FrameLayout frame = new FrameLayout(this);
-        frame.setBackgroundColor(Color.rgb(244,247,250));
+        frame.setBackgroundColor(cBg);
         ScrollView scroll = new ScrollView(this);
         scrollView = scroll;
         LinearLayout root = new LinearLayout(this);
@@ -66,36 +76,34 @@ public class MainActivity extends Activity {
         header.setOrientation(LinearLayout.VERTICAL);
         header.setPadding((int) dp(22), (int) dp(22), (int) dp(22), (int) dp(24));
         GradientDrawable hg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.rgb(209,250,229), Color.rgb(219,234,254), Color.rgb(191,219,254)});
+                dark ? new int[]{Color.rgb(6,46,38), Color.rgb(17,38,71), Color.rgb(23,48,92)}
+                     : new int[]{Color.rgb(209,250,229), Color.rgb(219,234,254), Color.rgb(191,219,254)});
         hg.setCornerRadius(dp(28));
         header.setBackground(hg);
         header.setElevation(dp(3));
-        boolean night = (getResources().getConfiguration().uiMode
-                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
         ImageView logo = new ImageView(this);
-        logo.setImageResource(night ? R.drawable.logo_white : R.drawable.logo_black);
+        logo.setImageResource(dark ? R.drawable.logo_white : R.drawable.logo_black);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         logo.setContentDescription("67 Glock — toque pra verificar atualização");
         logo.setOnClickListener(v -> updater.logoTap());
         LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams((int)dp(110),(int)dp(90));
         logoLp.setMargins(0,0,0,(int)dp(12));
         header.addView(logo, logoLp);
-        TextView chip = text("  Configuração  ", 12, true, Color.rgb(30,64,175));
+        TextView chip = text("  Configuração  ", 12, true, cChipText);
         GradientDrawable chipBg = new GradientDrawable();
-        chipBg.setColor(Color.argb(200,255,255,255)); chipBg.setCornerRadius(dp(999));
+        chipBg.setColor(dark ? Color.argb(60,255,255,255) : Color.argb(200,255,255,255)); chipBg.setCornerRadius(dp(999));
         chip.setBackground(chipBg);
         chip.setPadding((int)dp(10),(int)dp(4),(int)dp(10),(int)dp(4));
         LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         header.addView(chip, chipLp);
-        TextView title = text("67 Glock", 36, true, Color.rgb(15,23,42));
+        TextView title = text("67 Glock", 36, true, dark ? Color.WHITE : Color.rgb(15,23,42));
         title.setPadding(0,(int)dp(10),0,0);
         header.addView(title);
-        header.addView(text("Sua mira flutuante · By @thianmatos", 14, false, Color.rgb(71,85,105)));
-        statusTv = text("", 13, true, Color.rgb(30,64,175));
+        header.addView(text("Sua mira flutuante · By @thianmatos", 14, false, dark ? Color.rgb(203,213,225) : Color.rgb(71,85,105)));
+        statusTv = text("", 13, true, cChipText);
         GradientDrawable stBg = new GradientDrawable();
-        stBg.setColor(Color.argb(210,255,255,255)); stBg.setCornerRadius(dp(999));
+        stBg.setColor(dark ? Color.argb(60,255,255,255) : Color.argb(210,255,255,255)); stBg.setCornerRadius(dp(999));
         statusTv.setBackground(stBg);
         statusTv.setPadding((int)dp(12),(int)dp(5),(int)dp(12),(int)dp(5));
         LinearLayout.LayoutParams stLp = new LinearLayout.LayoutParams(
@@ -116,7 +124,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, (int) dp(190));
         card.addView(preview, pp);
-        styleNameTv = text("", 15, true, Color.rgb(17,24,39));
+        styleNameTv = text("", 15, true, cText);
         styleNameTv.setGravity(Gravity.CENTER);
         styleNameTv.setPadding(0, (int) dp(10), 0, 0);
         card.addView(styleNameTv);
@@ -130,16 +138,21 @@ public class MainActivity extends Activity {
         });
         root.addView(permBtn);
 
-        powerBtn = pill("Ligar mira", Color.rgb(15,23,42), Color.WHITE);
+        powerBtn = pill("Ligar mira", dark ? Color.rgb(37,99,235) : Color.rgb(15,23,42), Color.WHITE);
         powerBtn.setOnClickListener(v -> togglePower());
         root.addView(powerBtn);
+
+        Button settingsBtn = pill("Configurações", dark ? Color.rgb(37,99,235) : Color.rgb(15,23,42), Color.WHITE);
+        settingsBtn.setOnClickListener(v ->
+                startActivity(new Intent(this, SettingsActivity.class)));
+        root.addView(settingsBtn);
 
         LinearLayout howCard = card();
         howCard.addView(section("Como funciona"));
         howCard.addView(text("Adicione o bloco \u201c67 Glock\u201d no painel de controle da Samsung "
                 + "(deslize o painel pra baixo \u2192 lápis/editar botões \u2192 arraste o 67 Glock). "
                 + "Toque no bloco liga/desliga a mira; segurar o bloco abre esta configuração.",
-                13, false, Color.rgb(100,116,139)));
+                13, false, cSub));
         root.addView(howCard);
 
         // Estilos
@@ -168,7 +181,7 @@ public class MainActivity extends Activity {
         stylesCard.addView(grid);
         root.addView(stylesCard);
 
-        Button pngBtn = pill("Usar meu PNG como mira", Color.rgb(219,234,254), Color.rgb(17,24,39));
+        Button pngBtn = pill("Usar meu PNG como mira", cValBg, cText);
         pngBtn.setOnClickListener(v -> {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             i.setType("image/png");
@@ -200,7 +213,7 @@ public class MainActivity extends Activity {
         colorScroll.setHorizontalScrollBarEnabled(false);
         colorScroll.addView(colorRow);
         colorCard.addView(colorScroll);
-        colorCard.addView(text("Arraste pra escolher qualquer cor:", 13, false, Color.rgb(100,116,139)));
+        colorCard.addView(text("Arraste pra escolher qualquer cor:", 13, false, cSub));
         final View huePreview = new View(this);
         GradientDrawable hueBg = new GradientDrawable();
         hueBg.setShape(GradientDrawable.OVAL);
@@ -259,9 +272,9 @@ public class MainActivity extends Activity {
             final int slot = i;
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
-            Button load = pill("Perfil " + slot, Color.rgb(219,234,254), Color.rgb(17,24,39));
+            Button load = pill("Perfil " + slot, cValBg, cText);
             load.setOnClickListener(v -> loadProfile(slot));
-            Button save = pill("Salvar no " + slot, Color.rgb(226,232,240), Color.rgb(17,24,39));
+            Button save = pill("Salvar no " + slot, dark ? Color.rgb(51,65,85) : Color.rgb(226,232,240), cText);
             save.setOnClickListener(v -> saveProfile(slot));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
                     LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
@@ -273,7 +286,7 @@ public class MainActivity extends Activity {
         root.addView(perfisCard);
         root.addView(text("Sem anúncios, sem coleta: tudo fica no seu aparelho. "
                 + "Alguns jogos bloqueiam sobreposição ou tratam mira externa como vantagem "
-                + "injusta — uso por sua conta.", 12, false, Color.rgb(148,163,184)));
+                + "injusta — uso por sua conta.", 12, false, cMuted));
 
         setContentView(frame);
         refreshPreview();
@@ -288,6 +301,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        if (Prefs.isDark(this) != builtDark) { recreate(); return; }
         refreshHeader();
         refreshPreview();
     }
@@ -327,12 +341,12 @@ public class MainActivity extends Activity {
         LinearLayout labelRow = new LinearLayout(this);
         labelRow.setOrientation(LinearLayout.HORIZONTAL);
         labelRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView tv = text(label, 14, false, Color.rgb(51,65,85));
+        TextView tv = text(label, 14, false, dark ? Color.rgb(203,213,225) : Color.rgb(51,65,85));
         labelRow.addView(tv, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        TextView val = text(String.valueOf(value), 12, true, Color.rgb(30,64,175));
+        TextView val = text(String.valueOf(value), 12, true, cChipText);
         GradientDrawable valBg = new GradientDrawable();
-        valBg.setColor(Color.rgb(219,234,254)); valBg.setCornerRadius(dp(999));
+        valBg.setColor(cValBg); valBg.setCornerRadius(dp(999));
         val.setBackground(valBg);
         val.setPadding((int)dp(10),(int)dp(3),(int)dp(10),(int)dp(3));
         labelRow.addView(val);
@@ -411,7 +425,7 @@ public class MainActivity extends Activity {
     }
 
     private TextView section(String s) {
-        TextView t = text(s, 18, true, Color.rgb(17,24,39));
+        TextView t = text(s, 18, true, cText);
         t.setPadding(0, (int) dp(2), 0, (int) dp(8));
         return t;
     }
@@ -421,7 +435,7 @@ public class MainActivity extends Activity {
         l.setOrientation(LinearLayout.VERTICAL);
         l.setPadding((int) dp(14), (int) dp(14), (int) dp(14), (int) dp(14));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.WHITE);
+        bg.setColor(cCard);
         bg.setCornerRadius(dp(24));
         l.setBackground(bg);
         l.setElevation(dp(4));
