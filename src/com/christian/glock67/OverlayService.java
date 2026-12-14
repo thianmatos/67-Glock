@@ -8,6 +8,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ServiceInfo;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.os.IBinder;
@@ -58,7 +59,12 @@ public class OverlayService extends Service implements SharedPreferences.OnShare
         running = true;
         Prefs.setEnabled(this, true);
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
-        startForeground(67, buildNotification());
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(67, buildNotification(),
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        } else {
+            startForeground(67, buildNotification());
+        }
         Prefs.get(this).registerOnSharedPreferenceChangeListener(this);
         showCrosshair();
         GlockTileService.requestUpdate(this);
