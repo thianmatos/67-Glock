@@ -2,6 +2,7 @@ package com.christian.glock67;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -87,6 +88,18 @@ public class SettingsActivity extends Activity {
         tutorialCard.addView(tutorialBtn);
         root.addView(tutorialCard);
 
+        // Compartilhar o app por link
+        LinearLayout shareCard = card();
+        shareCard.addView(section("Compartilhar"));
+        shareCard.addView(text("Envie o 67 Glock pra alguém pelo link de download, "
+                + "sem precisar mandar o arquivo do app.",
+                13, false, cSub));
+        Button shareBtn = pill("Compartilhar o app",
+                dark ? Color.rgb(37,99,235) : Color.rgb(15,23,42), Color.WHITE);
+        shareBtn.setOnClickListener(v -> shareApp());
+        shareCard.addView(shareBtn);
+        root.addView(shareCard);
+
         // Espaço reservado pras próximas configurações
         LinearLayout soonCard = card();
         soonCard.addView(section("Em breve"));
@@ -125,6 +138,27 @@ public class SettingsActivity extends Activity {
                 .setView(sv)
                 .setPositiveButton("Entendi", null)
                 .show();
+    }
+
+    private void shareApp() {
+        String version = "0.13";
+        try {
+            version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception ignored) { }
+        String direct = "https://github.com/thianmatos/67-Glock/releases/download/v"
+                + version + "/67-Glock.v" + version + ".apk";
+        String text = "Conheça o 67 Glock, mira flutuante extremamente otimizada "
+                + "pra jogos de tiro, sem anúncios e sem coletar dados.\n\n"
+                + "Baixar o app (v" + version + "):\n" + direct + "\n\n"
+                + "Sempre a versão mais recente:\n"
+                + "https://github.com/thianmatos/67-Glock/releases/latest\n\n"
+                + "Página do projeto:\nhttps://github.com/thianmatos/67-Glock\n\n"
+                + "By @thianmatos";
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("text/plain");
+        send.putExtra(Intent.EXTRA_SUBJECT, "67 Glock — mira flutuante");
+        send.putExtra(Intent.EXTRA_TEXT, text);
+        startActivity(Intent.createChooser(send, "Compartilhar o app"));
     }
 
     private void setTema(int tema) {

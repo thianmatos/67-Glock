@@ -23,7 +23,7 @@ Agradeço imensamente pela confiança no meu app de mira flutuante! Ele foi dese
 
 1. Baixe o APK da [release mais recente](https://github.com/thianmatos/67-Glock/releases/latest) e instale.
 2. Abra o **67 Glock** pela sua tela de aplicativos e permita exibir sobre outros apps.
-3. Configure estilo, cor e tamanho do seu jeito. Só pra quem está obtendo o app pela primeira vez, a primeira abertura mostra um tutorial ilustrado do bloco no painel (quem só atualizou não vê de novo). Pra rever quando quiser: **Configurações → Tutorial painel de controle**.
+3. Configure estilo, cor e tamanho do seu jeito. Só pra quem está obtendo o app pela primeira vez, a primeira abertura mostra um tutorial ilustrado do bloco no painel (quem só atualizou não vê de novo). Pra rever quando quiser: **Configurações → Tutorial painel de controle**. Pra mandar o app pra alguém, **Configurações → Compartilhar o app** abre o compartilhamento do Android com o link de download.
 
 ## 🎛️ Extra em destaque: bloco no painel de notificações
 
