@@ -4,6 +4,11 @@ Oi, eu sou o Christian Matos, criador do 67 Glock.
 
 Agradeço imensamente pela confiança no meu app de mira flutuante! Ele foi desenvolvido com muito carinho pra você ter uma mira personalizável por cima dos seus jogos — sem anúncios e sem coleta de dados.
 
+## ⭐ Destaques
+
+- **⚡ Extremamente otimizado** — testei em vários aparelhos e ele **não altera o desempenho do jogo**, diferente do app que serviu de base pro desenvolvimento do nosso. Mira leve, sem pesar no FPS.
+- **🎛️ Bloco no painel de notificações** — um extra que faz a diferença: adicione o bloco **67 Glock** no painel e ligue/desligue a mira com um toque, sem sair do jogo. Segurar o bloco abre a configuração. Funciona na maioria das marcas (Samsung, Pixel, Xiaomi, Motorola, Realme…).
+
 ## O que ele faz
 
 - Mira flutuante sobre jogos e apps, com 32 estilos prontos
@@ -20,9 +25,9 @@ Agradeço imensamente pela confiança no meu app de mira flutuante! Ele foi dese
 2. Abra o **67 Glock** pela sua tela de aplicativos e permita exibir sobre outros apps.
 3. Configure estilo, cor e tamanho do seu jeito. Só pra quem está obtendo o app pela primeira vez, a primeira abertura mostra um tutorial ilustrado do bloco no painel (quem só atualizou não vê de novo). Pra rever quando quiser: **Configurações → Tutorial painel de controle**.
 
-## Dica: bloco no painel de notificações (opcional)
+## 🎛️ Extra em destaque: bloco no painel de notificações
 
-Pra ligar e desligar a mira sem abrir o app:
+O app funciona normalmente pela tela de aplicativos — mas o bloco no painel é o chamariz: ligar e desligar a mira sem abrir o app e sem sair do jogo. Pra adicionar:
 
 1. **Deslize o painel de notificações pra baixo** (duas vezes, pra abrir o painel completo).
 2. Toque em **editar botões/blocos** (geralmente um lápis ou "+").
