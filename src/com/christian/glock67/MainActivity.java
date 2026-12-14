@@ -66,7 +66,8 @@ public class MainActivity extends Activity {
         scrollView = scroll;
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding((int) dp(18), (int) dp(44), (int) dp(18), (int) dp(40));
+        int sidePad = Fit.sidePadDp(this);
+        root.setPadding((int) dp(sidePad), (int) dp(Fit.landscape(this) ? 18 : 44), (int) dp(sidePad), (int) dp(40));
         scroll.addView(root);
         frame.addView(scroll, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
@@ -74,7 +75,8 @@ public class MainActivity extends Activity {
         // Cabeçalho em gradiente menta/azul, como a referência
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.VERTICAL);
-        header.setPadding((int) dp(22), (int) dp(22), (int) dp(22), (int) dp(24));
+        int hPad = Fit.headerPadDp(this);
+        header.setPadding((int) dp(hPad), (int) dp(hPad), (int) dp(hPad), (int) dp(hPad + 2));
         GradientDrawable hg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 dark ? new int[]{Color.rgb(6,46,38), Color.rgb(17,38,71), Color.rgb(23,48,92)}
                      : new int[]{Color.rgb(209,250,229), Color.rgb(219,234,254), Color.rgb(191,219,254)});
@@ -83,7 +85,8 @@ public class MainActivity extends Activity {
         header.setElevation(dp(3));
         // Linha do topo: pistola a esquerda, "67 Glock" a direita dela.
         LinearLayout topRow = new LinearLayout(this);
-        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        boolean stackHeader = Fit.veryNarrow(this) || (Fit.narrow(this) && Fit.bigFont(this));
+        topRow.setOrientation(stackHeader ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         topRow.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout logoCol = new LinearLayout(this);
         logoCol.setOrientation(LinearLayout.VERTICAL);
@@ -95,7 +98,9 @@ public class MainActivity extends Activity {
         logo.setPadding((int)dp(6),(int)dp(6),(int)dp(6),(int)dp(6));
         logo.setContentDescription("67 Glock — toque pra verificar atualização");
         logo.setOnClickListener(v -> updater.logoTap());
-        logoCol.addView(logo, new LinearLayout.LayoutParams((int)dp(124),(int)dp(104)));
+        float logoW = stackHeader ? Math.min(150f, Fit.contentDp(this) * 0.55f)
+                : Math.min(124f, Math.max(84f, Fit.widthDp(this) * 0.32f));
+        logoCol.addView(logo, new LinearLayout.LayoutParams((int)dp(logoW),(int)dp(logoW * 0.84f)));
         TextView updateTv = text("Clicar para atualizar", 12, true, cChipText);
         updateTv.setGravity(Gravity.CENTER);
         updateTv.setPadding((int)dp(8),(int)dp(6),(int)dp(8),(int)dp(6));
@@ -107,8 +112,10 @@ public class MainActivity extends Activity {
         titleCol.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams titleColLp = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        titleColLp.setMargins((int)dp(14),0,0,0);
+        titleColLp.setMargins(stackHeader ? 0 : (int)dp(14), stackHeader ? (int)dp(8) : 0, 0, 0);
+        if (stackHeader) titleColLp.width = LinearLayout.LayoutParams.MATCH_PARENT;
         TextView title = text("67 Glock", 36, true, dark ? Color.WHITE : Color.rgb(15,23,42));
+        Fit.text(title, 24, 36);
         titleCol.addView(title);
         // Subtitulo responsivo: mede o texto inteiro contra a largura disponivel
         // ao lado da pistola (tela - respiros da raiz/header - logo - margem).
@@ -118,7 +125,8 @@ public class MainActivity extends Activity {
                 dark ? Color.rgb(203,213,225) : Color.rgb(71,85,105));
         float screenDp = getResources().getDisplayMetrics().widthPixels
                 / getResources().getDisplayMetrics().density;
-        float availSubtitleDp = screenDp - 36f - 44f - 124f - 14f;
+        float availSubtitleDp = stackHeader ? Fit.contentDp(this)
+                : screenDp - Fit.sidePadDp(this) * 2f - hPad * 2f - logoW - 14f;
         float subtitleWidthDp = subtitle.getPaint()
                 .measureText("Sua mira flutuante · By @thianmatos") / getResources().getDisplayMetrics().density;
         if (subtitleWidthDp > availSubtitleDp) {
@@ -131,6 +139,7 @@ public class MainActivity extends Activity {
         stBg.setColor(dark ? Color.argb(60,255,255,255) : Color.argb(210,255,255,255)); stBg.setCornerRadius(dp(999));
         statusTv.setBackground(stBg);
         statusTv.setPadding((int)dp(12),(int)dp(5),(int)dp(12),(int)dp(5));
+        Fit.text(statusTv, 11, 13);
         LinearLayout.LayoutParams stLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         stLp.setMargins(0,(int)dp(12),0,0);
@@ -146,7 +155,7 @@ public class MainActivity extends Activity {
             tutCard.addView(section("Dica: bloco no painel de notificações"));
             PanelTutorialView tutImg = new PanelTutorialView(this);
             tutCard.addView(tutImg, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, (int) dp(210)));
+                    LinearLayout.LayoutParams.MATCH_PARENT, (int) dp(Fit.mediaHeightDp(this, 210))));
             tutCard.addView(text("Você também pode ligar e desligar a mira sem abrir o app:\n"
                     + "1. Deslize o painel de notificações pra baixo (duas vezes).\n"
                     + "2. Toque em editar botões/blocos (lápis ou \"+\").\n"
@@ -173,7 +182,7 @@ public class MainActivity extends Activity {
         preview.setBackground(pvBg);
         preview.setClipToOutline(true);
         LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, (int) dp(190));
+                LinearLayout.LayoutParams.MATCH_PARENT, (int) dp(Fit.mediaHeightDp(this, 190)));
         card.addView(preview, pp);
         styleNameTv = text("", 15, true, cText);
         styleNameTv.setGravity(Gravity.CENTER);
@@ -203,19 +212,16 @@ public class MainActivity extends Activity {
         stylesAnchor = stylesCard;
         stylesCard.addView(section("Estilo da mira"));
         GridLayout grid = new GridLayout(this);
-        grid.setColumnCount(4);
-        // Celula calculada pela largura real da tela (raiz 36dp + card 28dp de respiro),
-        // pra grade nunca vazar pela direita em telas estreitas.
-        float availDp = getResources().getDisplayMetrics().widthPixels
-                / getResources().getDisplayMetrics().density - 64f;
-        float cellW = Math.max(48f, availDp / 4f - 8f);
+        int cols = Fit.gridCols(this);
+        grid.setColumnCount(cols);
+        float cellW = Math.max(40f, Fit.contentDp(this) / cols - 8f);
         for (int i = 0; i < CrosshairView.STYLES; i++) {
             final int idx = i;
             CrosshairView mini = new CrosshairView(this);
             GradientDrawable miniBg = new GradientDrawable();
             miniBg.setColor(Color.rgb(30,41,59)); miniBg.setCornerRadius(dp(16));
             mini.setBackground(miniBg); mini.setClipToOutline(true);
-            mini.configure(idx, Prefs.color(this), dp(30), dp(2), 0, 255, "");
+            mini.configure(idx, Prefs.color(this), dp(Math.min(34f, cellW * 0.42f)), dp(2), 0, 255, "");
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = (int) dp(cellW); lp.height = (int) dp(cellW * 0.84f);
             lp.setMargins((int) dp(4), (int) dp(4), (int) dp(4), (int) dp(4));
@@ -251,7 +257,8 @@ public class MainActivity extends Activity {
             bg.setColor(c);
             bg.setStroke((int) dp(1.5f), Color.rgb(148,163,184));
             sw.setBackground(bg);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) dp(34), (int) dp(34));
+            int swSize = Fit.veryNarrow(this) ? 30 : 34;
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) dp(swSize), (int) dp(swSize));
             lp.setMargins((int) dp(4), (int) dp(4), (int) dp(4), (int) dp(4));
             sw.setLayoutParams(lp);
             sw.setOnClickListener(v -> { sp().edit().putInt("color", col).apply(); refreshPreview(); });
@@ -319,7 +326,8 @@ public class MainActivity extends Activity {
         for (int i = 1; i <= 3; i++) {
             final int slot = i;
             LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setOrientation(Fit.shouldStack(this, 150f)
+                    ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
             Button load = pill("Perfil " + slot, cValBg, cText);
             load.setOnClickListener(v -> loadProfile(slot));
             Button save = pill("Salvar no " + slot, dark ? Color.rgb(51,65,85) : Color.rgb(226,232,240), cText);
@@ -398,7 +406,13 @@ public class MainActivity extends Activity {
         labelRow.setOrientation(LinearLayout.HORIZONTAL);
         labelRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView tv = text(label, 14, false, dark ? Color.rgb(203,213,225) : Color.rgb(51,65,85));
-        labelRow.addView(tv, new LinearLayout.LayoutParams(0,
+        if (!Fit.fits(tv, label, Fit.contentDp(this) - 64f)) {
+            labelRow.setOrientation(LinearLayout.VERTICAL);
+            labelRow.setGravity(Gravity.START);
+        }
+        labelRow.addView(tv, new LinearLayout.LayoutParams(
+                labelRow.getOrientation() == LinearLayout.VERTICAL
+                        ? LinearLayout.LayoutParams.MATCH_PARENT : 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         TextView val = text(String.valueOf(value), 12, true, cChipText);
         GradientDrawable valBg = new GradientDrawable();
@@ -477,6 +491,7 @@ public class MainActivity extends Activity {
         t.setText(s); t.setTextSize(sp); t.setTextColor(color);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setPadding(0, (int) dp(4), 0, (int) dp(4));
+        Fit.text(t, Math.max(10, sp - 3), sp);
         return t;
     }
 
@@ -489,7 +504,8 @@ public class MainActivity extends Activity {
     private LinearLayout card() {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.setPadding((int) dp(14), (int) dp(14), (int) dp(14), (int) dp(14));
+        int cp = Fit.cardPadDp(this);
+        l.setPadding((int) dp(cp), (int) dp(cp), (int) dp(cp), (int) dp(cp));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(cCard);
         bg.setCornerRadius(dp(24));
@@ -508,10 +524,8 @@ public class MainActivity extends Activity {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(bgColor); bg.setCornerRadius(dp(999));
         b.setBackground(bg);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, (int) dp(52));
-        lp.setMargins(0, (int) dp(6), 0, (int) dp(6));
-        b.setLayoutParams(lp);
+        Fit.button(this, b);
+        b.setLayoutParams(Fit.pillLp(this));
         return b;
     }
 }

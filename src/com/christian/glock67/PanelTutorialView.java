@@ -39,7 +39,11 @@ public class PanelTutorialView extends View {
         // título
         p.setColor(Color.WHITE);
         p.setTypeface(Typeface.DEFAULT_BOLD);
-        p.setTextSize(dp(13));
+        float titleTs = dp(13);
+        p.setTextSize(titleTs);
+        while (p.measureText("Painel de notificações") > w - dp(76) && titleTs > dp(9)) {
+            titleTs -= dp(0.5f); p.setTextSize(titleTs);
+        }
         p.setTextAlign(Paint.Align.LEFT);
         cv.drawText("Painel de notificações", dp(16), dp(38), p);
         // lápis de editar (círculo + símbolo)
@@ -101,7 +105,7 @@ public class PanelTutorialView extends View {
                 ts -= dp(0.5f);
                 p.setTextSize(ts);
             }
-            cv.drawText(lab, cx, cy + r + dp(16), p);
+            cv.drawText(lab, cx, Math.min(h - dp(4), cy + r + dp(16)), p);
         }
     }
 }

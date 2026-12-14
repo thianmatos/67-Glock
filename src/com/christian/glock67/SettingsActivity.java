@@ -34,13 +34,15 @@ public class SettingsActivity extends Activity {
         scroll.setBackgroundColor(cBg);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding((int) dp(18), (int) dp(18), (int) dp(18), (int) dp(40));
+        int sidePad = Fit.sidePadDp(this);
+        root.setPadding((int) dp(sidePad), (int) dp(18), (int) dp(sidePad), (int) dp(40));
         scroll.addView(root);
 
         // Cabeçalho no mesmo estilo da tela principal
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.VERTICAL);
-        header.setPadding((int) dp(22), (int) dp(22), (int) dp(22), (int) dp(24));
+        int hPad = Fit.headerPadDp(this);
+        header.setPadding((int) dp(hPad), (int) dp(hPad), (int) dp(hPad), (int) dp(hPad + 2));
         GradientDrawable hg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 dark ? new int[]{Color.rgb(6,46,38), Color.rgb(17,38,71), Color.rgb(23,48,92)}
                      : new int[]{Color.rgb(209,250,229), Color.rgb(219,234,254), Color.rgb(191,219,254)});
@@ -51,10 +53,12 @@ public class SettingsActivity extends Activity {
         logo.setImageResource(dark ? R.drawable.logo_white : R.drawable.logo_black);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         logo.setContentDescription("67 Glock");
-        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams((int) dp(110), (int) dp(90));
+        float logoW = Math.min(110f, Math.max(72f, Fit.contentDp(this) * 0.4f));
+        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams((int) dp(logoW), (int) dp(logoW * 0.82f));
         logoLp.setMargins(0, 0, 0, (int) dp(12));
         header.addView(logo, logoLp);
         TextView title = text("Configurações", 32, true, dark ? Color.WHITE : Color.rgb(15,23,42));
+        Fit.text(title, 22, 32);
         header.addView(title);
         header.addView(text("67 Glock · By @thianmatos", 14, false,
                 dark ? Color.rgb(203,213,225) : Color.rgb(71,85,105)));
@@ -104,7 +108,7 @@ public class SettingsActivity extends Activity {
         box.setBackgroundColor(cCard);
         PanelTutorialView img = new PanelTutorialView(this);
         box.addView(img, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, (int) dp(210)));
+                LinearLayout.LayoutParams.MATCH_PARENT, (int) dp(Fit.mediaHeightDp(this, 210))));
         box.addView(text("Você também pode ligar e desligar a mira sem abrir o app:\n"
                 + "1. Deslize o painel de notificações pra baixo (duas vezes).\n"
                 + "2. Toque em editar botões/blocos (lápis ou \"+\").\n"
@@ -146,6 +150,7 @@ public class SettingsActivity extends Activity {
         t.setText(s); t.setTextSize(sp); t.setTextColor(color);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setPadding(0, (int) dp(4), 0, (int) dp(4));
+        Fit.text(t, Math.max(10, sp - 3), sp);
         return t;
     }
 
@@ -158,7 +163,8 @@ public class SettingsActivity extends Activity {
     private LinearLayout card() {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.setPadding((int) dp(14), (int) dp(14), (int) dp(14), (int) dp(14));
+        int cp = Fit.cardPadDp(this);
+        l.setPadding((int) dp(cp), (int) dp(cp), (int) dp(cp), (int) dp(cp));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(cCard);
         bg.setCornerRadius(dp(24));
@@ -177,10 +183,8 @@ public class SettingsActivity extends Activity {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(bgColor); bg.setCornerRadius(dp(999));
         b.setBackground(bg);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, (int) dp(52));
-        lp.setMargins(0, (int) dp(6), 0, (int) dp(6));
-        b.setLayoutParams(lp);
+        Fit.button(this, b);
+        b.setLayoutParams(Fit.pillLp(this));
         return b;
     }
 }

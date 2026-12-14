@@ -149,6 +149,7 @@ public class Updater {
         TextView t = new TextView(act);
         t.setText(s); t.setTextSize(size); t.setTextColor(color);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        Fit.text(t, Math.max(10, size - 4), size);
         return t;
     }
 
@@ -158,6 +159,7 @@ public class Updater {
         GradientDrawable g = new GradientDrawable();
         g.setColor(bg); g.setCornerRadius(dp(999));
         b.setBackground(g);
+        Fit.button(act, b);
         return b;
     }
 
@@ -165,14 +167,16 @@ public class Updater {
         LinearLayout root = new LinearLayout(act);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setPadding((int) dp(24), (int) dp(24), (int) dp(24), (int) dp(20));
+        int rPad = Fit.veryNarrow(act) ? 16 : 24;
+        root.setPadding((int) dp(rPad), (int) dp(20), (int) dp(rPad), (int) dp(16));
         GradientDrawable cardBg = new GradientDrawable();
         cardBg.setColor(Color.WHITE); cardBg.setCornerRadius(dp(28));
         root.setBackground(cardBg);
 
         ImageView logo = new ImageView(act);
         logo.setImageResource(R.drawable.ic_launcher);
-        root.addView(logo, new LinearLayout.LayoutParams((int) dp(72), (int) dp(72)));
+        int logoS = Fit.veryNarrow(act) ? 56 : 72;
+        root.addView(logo, new LinearLayout.LayoutParams((int) dp(logoS), (int) dp(logoS)));
 
         TextView t = tv(title, 21, true, Color.rgb(15, 23, 42));
         t.setGravity(Gravity.CENTER); t.setPadding(0, (int) dp(12), 0, (int) dp(8));
@@ -210,7 +214,8 @@ public class Updater {
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
 
         LinearLayout row = new LinearLayout(act);
-        row.setOrientation(LinearLayout.HORIZONTAL);
+        boolean stackBtns = Fit.widthDp(act) < 380f || Fit.bigFont(act);
+        row.setOrientation(stackBtns ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         Button later = pillBtn(pending ? "Depois" : "Atualizar depois",
                 Color.rgb(226, 232, 240), Color.rgb(15, 23, 42));
         later.setOnClickListener(v -> dialog.dismiss());
@@ -221,8 +226,11 @@ public class Updater {
             if (pending) install(pendingFile());
             else download(version);
         });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, (int) dp(52), 1f);
-        lp.setMargins((int) dp(4), 0, (int) dp(4), 0);
+        LinearLayout.LayoutParams lp = stackBtns
+                ? new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT)
+                : new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMargins((int) dp(4), (int) dp(4), (int) dp(4), (int) dp(4));
         row.addView(later, lp); row.addView(now, lp);
         root.addView(row);
 

@@ -15,7 +15,7 @@ javac -encoding UTF-8 -source 8 -target 8 -classpath "$AJAR" -d "$OUT/classes" $
 (cd "$OUT/dex" && zip -q "$OUT/app-unsigned.apk" classes.dex)
 "$BT/zipalign" -f 4 "$OUT/app-unsigned.apk" "$OUT/app-aligned.apk"
 KS="${KS:?defina KS com o caminho do keystore e KS_PASS com a senha}"
-"$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" --out "$HOME/workspace/your_files/67 Glock v0.11.apk" "$OUT/app-aligned.apk"
-"$BT/apksigner" verify --print-certs "$HOME/workspace/your_files/67 Glock v0.11.apk" | head -3
-"$BT/aapt2" dump badging "$HOME/workspace/your_files/67 Glock v0.11.apk" | head -6
-ls -lh "$HOME/workspace/your_files/67 Glock v0.11.apk"
+"$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" --out "$HOME/workspace/your_files/67 Glock v0.12.apk" "$OUT/app-aligned.apk"
+"$BT/apksigner" verify --print-certs "$HOME/workspace/your_files/67 Glock v0.12.apk" | head -3
+"$BT/aapt2" dump badging "$HOME/workspace/your_files/67 Glock v0.12.apk" | head -6
+ls -lh "$HOME/workspace/your_files/67 Glock v0.12.apk"
