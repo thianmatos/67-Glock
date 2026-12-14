@@ -110,7 +110,22 @@ public class MainActivity extends Activity {
         titleColLp.setMargins((int)dp(14),0,0,0);
         TextView title = text("67 Glock", 36, true, dark ? Color.WHITE : Color.rgb(15,23,42));
         titleCol.addView(title);
-        titleCol.addView(text("Sua mira flutuante · By @thianmatos", 14, false, dark ? Color.rgb(203,213,225) : Color.rgb(71,85,105)));
+        // Subtitulo responsivo: mede o texto inteiro contra a largura disponivel
+        // ao lado da pistola (tela - respiros da raiz/header - logo - margem).
+        // Se couber numa linha (tablet/tela larga/DPI alta), fica ao lado;
+        // se nao couber, "By @thianmatos" vai pra baixo de "Sua mira flutuante".
+        TextView subtitle = text("Sua mira flutuante · By @thianmatos", 14, false,
+                dark ? Color.rgb(203,213,225) : Color.rgb(71,85,105));
+        float screenDp = getResources().getDisplayMetrics().widthPixels
+                / getResources().getDisplayMetrics().density;
+        float availSubtitleDp = screenDp - 36f - 44f - 124f - 14f;
+        float subtitleWidthDp = subtitle.getPaint()
+                .measureText("Sua mira flutuante · By @thianmatos") / getResources().getDisplayMetrics().density;
+        if (subtitleWidthDp > availSubtitleDp) {
+            subtitle.setText("Sua mira flutuante\nBy @thianmatos");
+        }
+        subtitle.setSingleLine(false);
+        titleCol.addView(subtitle);
         statusTv = text("", 13, true, cChipText);
         GradientDrawable stBg = new GradientDrawable();
         stBg.setColor(dark ? Color.argb(60,255,255,255) : Color.argb(210,255,255,255)); stBg.setCornerRadius(dp(999));
