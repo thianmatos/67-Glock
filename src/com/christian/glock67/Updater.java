@@ -37,6 +37,12 @@ public class Updater {
     private static final String API = "https://api.github.com/repos/thianmatos/67-Glock/releases/latest";
     private final Activity act;
     private final Handler ui = new Handler(Looper.getMainLooper());
+    private boolean checking;
+    private boolean windowShowing;
+    // Trava curta so contra repeticao (abrir/voltar varias vezes seguidas).
+    private static final long CHECK_GAP_MS = 5L * 60 * 1000;
+    // A mesma versao so e anunciada uma vez por dia; versao mais nova sempre anuncia.
+    private static final long ANNOUNCE_GAP_MS = 24L * 3600 * 1000;
 
     public Updater(Activity a) { act = a; }
     private SharedPreferences sp() { return Prefs.get(act); }
@@ -83,13 +89,24 @@ public class Updater {
         check(true);
     }
 
-    public void silentDaily() {
+    /** Verificacao automatica: ao abrir e ao voltar pra tela principal. */
+    public void silentCheck() {
+        if (checking || windowShowing) return;
+        long now = System.currentTimeMillis();
+        String inst = installed();
+        String seen = sp().getString("update_seen_version", "");
+        boolean firstOrJustUpdated = !inst.equals(seen);
         long last = sp().getLong("update_last_check", 0);
-        if (System.currentTimeMillis() - last < 24L * 3600 * 1000) return;
+        if (!firstOrJustUpdated && now - last < CHECK_GAP_MS) return;
+        sp().edit().putString("update_seen_version", inst).apply();
         check(false);
     }
 
+    public void silentDaily() { silentCheck(); }
+
     private void check(boolean manual) {
+        if (checking) return;
+        checking = true;
         if (manual) Toast.makeText(act, "Verificando atualização…", Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             try {
@@ -119,7 +136,19 @@ public class Updater {
                 final String ftag = tag, furl = url, fnotes = notes;
                 final long fsize = size;
                 ui.post(() -> {
+                    checking = false;
+                    if (act.isFinishing() || act.isDestroyed()) return;
                     if (newer(ftag, installed()) && furl.length() > 0) {
+                        if (!manual) {
+                            String announced = sp().getString("update_announced_version", "");
+                            long announcedAt = sp().getLong("update_announced_at", 0);
+                            if (ftag.equals(announced)
+                                    && System.currentTimeMillis() - announcedAt < ANNOUNCE_GAP_MS) {
+                                return; // mesma versao ja anunciada hoje
+                            }
+                            sp().edit().putString("update_announced_version", ftag)
+                                    .putLong("update_announced_at", System.currentTimeMillis()).apply();
+                        }
                         sp().edit().putString("update_url", furl)
                                 .putString("update_version", ftag).apply();
                         showWindow("Nova atualização disponível", ftag, fsize, bullets(fnotes), false);
@@ -129,6 +158,7 @@ public class Updater {
                     }
                 });
             } catch (Exception e) {
+                checking = false;
                 if (manual) ui.post(() -> Toast.makeText(act,
                         "Não consegui verificar agora (sem conexão?)", Toast.LENGTH_LONG).show());
             }
@@ -164,6 +194,8 @@ public class Updater {
     }
 
     private void showWindow(String title, String version, long size, String notes, boolean pending) {
+        if (windowShowing || act.isFinishing() || act.isDestroyed()) return;
+        windowShowing = true;
         LinearLayout root = new LinearLayout(act);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -210,6 +242,7 @@ public class Updater {
         ScrollView scroll = new ScrollView(act);
         scroll.addView(root);
         AlertDialog dialog = new AlertDialog.Builder(act).setView(scroll).create();
+        dialog.setOnDismissListener(d -> windowShowing = false);
         if (dialog.getWindow() != null)
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
 

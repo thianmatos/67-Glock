@@ -17,7 +17,7 @@ Agradeço imensamente pela confiança no meu app de mira flutuante! Ele foi dese
 - Abre normalmente pela **tela de aplicativos**, como qualquer app
 - **Opcional:** bloco **67 Glock** no painel de notificações pra ligar/desligar a mira sem abrir o app (segurar o bloco abre a configuração)
 - 3 perfis, um por jogo
-- Atualização pelo próprio app: toque no logo pra verificar
+- Atualização pelo próprio app: ele avisa sozinho quando sai versão nova ("Atualizar depois" / "Atualizar agora") e também dá pra verificar tocando em "Clicar para atualizar"
 
 ## Instalação e primeiro acesso
 

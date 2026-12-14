@@ -347,7 +347,6 @@ public class MainActivity extends Activity {
         setContentView(frame);
         refreshPreview();
         refreshHeader();
-        updater.silentDaily();
         if (getIntent() != null && getIntent().getBooleanExtra("pedir_permissao", false)
                 && !Settings.canDrawOverlays(this)) {
             Toast.makeText(this, "Permita exibir sobre outros apps pra mira funcionar",
@@ -361,6 +360,8 @@ public class MainActivity extends Activity {
         OverlayService.ensureState(this);
         refreshHeader();
         refreshPreview();
+        // Anuncia versao nova ao abrir e ao voltar pra tela principal.
+        if (updater != null) updater.silentCheck();
     }
 
     private void togglePower() {
