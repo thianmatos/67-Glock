@@ -18,7 +18,7 @@ public class GlockTileService extends TileService {
         } catch (Exception ignored) {}
     }
 
-    @Override public void onStartListening() { super.onStartListening(); refresh(); }
+    @Override public void onStartListening() { super.onStartListening(); OverlayService.ensureState(this); refresh(); }
     @Override public void onTileAdded() { super.onTileAdded(); refresh(); }
 
     @Override public void onClick() {
@@ -42,12 +42,14 @@ public class GlockTileService extends TileService {
         }
         OverlayService.toggle(this);
         refresh();
+        new android.os.Handler(android.os.Looper.getMainLooper())
+                .postDelayed(this::refresh, 400);
     }
 
     private void refresh() {
         Tile t = getQsTile();
         if (t == null) return;
-        boolean on = OverlayService.running;
+        boolean on = OverlayService.isOn(this);
         t.setState(on ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         t.setLabel("67 Glock");
         if (Build.VERSION.SDK_INT >= 29) t.setSubtitle("");

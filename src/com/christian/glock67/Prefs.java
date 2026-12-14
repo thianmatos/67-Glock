@@ -10,7 +10,7 @@ public final class Prefs {
     }
     public static boolean enabled(Context c) { return get(c).getBoolean("enabled", false); }
     public static void setEnabled(Context c, boolean v) {
-        get(c).edit().putBoolean("enabled", v).apply();
+        get(c).edit().putBoolean("enabled", v).commit();
     }
     public static int style(Context c) { return get(c).getInt("style", 3); }
     public static int color(Context c) { return get(c).getInt("color", Color.rgb(34, 197, 94)); }

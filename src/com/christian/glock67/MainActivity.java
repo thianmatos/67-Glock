@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
         scrollView = scroll;
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding((int) dp(18), (int) dp(18), (int) dp(18), (int) dp(110));
+        root.setPadding((int) dp(18), (int) dp(44), (int) dp(18), (int) dp(110));
         scroll.addView(root);
         frame.addView(scroll, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
@@ -84,9 +84,11 @@ public class MainActivity extends Activity {
         ImageView logo = new ImageView(this);
         logo.setImageResource(dark ? R.drawable.logo_white : R.drawable.logo_black);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logo.setAdjustViewBounds(true);
+        logo.setPadding((int)dp(6),(int)dp(6),(int)dp(6),(int)dp(6));
         logo.setContentDescription("67 Glock — toque pra verificar atualização");
         logo.setOnClickListener(v -> updater.logoTap());
-        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams((int)dp(110),(int)dp(90));
+        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams((int)dp(124),(int)dp(104));
         logoLp.setMargins(0,0,0,(int)dp(12));
         header.addView(logo, logoLp);
         TextView chip = text("  Configuração  ", 12, true, cChipText);
@@ -302,6 +304,7 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (Prefs.isDark(this) != builtDark) { recreate(); return; }
+        OverlayService.ensureState(this);
         refreshHeader();
         refreshPreview();
     }
@@ -314,6 +317,7 @@ public class MainActivity extends Activity {
         }
         OverlayService.toggle(this);
         refreshHeader();
+        powerBtn.postDelayed(this::refreshHeader, 400);
     }
 
     private void scrollTo(View anchor) {
@@ -324,8 +328,14 @@ public class MainActivity extends Activity {
     private void refreshHeader() {
         boolean perm = Settings.canDrawOverlays(this);
         permBtn.setVisibility(perm ? View.GONE : View.VISIBLE);
-        boolean on = OverlayService.running;
+        boolean on = OverlayService.isOn(this);
         powerBtn.setText(on ? "Desligar mira" : "Ligar mira");
+        GradientDrawable powerBg = new GradientDrawable();
+        powerBg.setColor(on ? Color.rgb(220,38,38)
+                : (dark ? Color.rgb(37,99,235) : Color.rgb(15,23,42)));
+        powerBg.setCornerRadius(dp(999));
+        powerBtn.setBackground(powerBg);
+        powerBtn.setTextColor(Color.WHITE);
         statusTv.setText(on ? "Mira ligada — ela aparece por cima dos jogos"
                 : "Mira desligada");
     }

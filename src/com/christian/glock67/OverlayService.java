@@ -24,17 +24,31 @@ public class OverlayService extends Service implements SharedPreferences.OnShare
     private CrosshairView crosshair;
     private WindowManager.LayoutParams crossParams;
 
-    public static void toggle(Context c) {
-        if (running) {
+    /** Fonte da verdade do estado: preferencia gravada de forma sincrona.
+     *  O ciclo de vida do servico e assincrono; ler "running" logo apos
+     *  ligar/desligar mostrava o estado anterior (status invertido). */
+    public static boolean isOn(Context c) { return Prefs.enabled(c); }
+
+    public static void setOn(Context c, boolean on) {
+        Prefs.setEnabled(c, on);
+        if (on) {
+            if (Settings.canDrawOverlays(c) && !running) {
+                Intent i = new Intent(c, OverlayService.class);
+                if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
+                else c.startService(i);
+            }
+        } else {
             c.stopService(new Intent(c, OverlayService.class));
-            Prefs.setEnabled(c, false);
-        } else if (Settings.canDrawOverlays(c)) {
-            Prefs.setEnabled(c, true);
-            Intent i = new Intent(c, OverlayService.class);
-            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
-            else c.startService(i);
         }
         GlockTileService.requestUpdate(c);
+    }
+
+    public static void toggle(Context c) { setOn(c, !isOn(c)); }
+
+    /** Reconcilia servico real com o estado desejado (ex.: processo morto). */
+    public static void ensureState(Context c) {
+        if (isOn(c) && !running && Settings.canDrawOverlays(c)) setOn(c, true);
+        else if (!isOn(c) && running) setOn(c, false);
     }
 
     @Override public IBinder onBind(Intent i) { return null; }
@@ -42,6 +56,7 @@ public class OverlayService extends Service implements SharedPreferences.OnShare
     @Override public void onCreate() {
         super.onCreate();
         running = true;
+        Prefs.setEnabled(this, true);
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         startForeground(67, buildNotification());
         Prefs.get(this).registerOnSharedPreferenceChangeListener(this);
