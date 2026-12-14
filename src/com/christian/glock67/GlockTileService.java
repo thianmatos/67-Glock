@@ -51,7 +51,7 @@ public class GlockTileService extends TileService {
         t.setState(on ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         t.setLabel("67 Glock");
         if (Build.VERSION.SDK_INT >= 29) t.setSubtitle(on ? "Ligada" : "Desligada");
-        t.setIcon(Icon.createWithResource(this, R.drawable.ic_tile));
+        t.setIcon(Icon.createWithResource(this, on ? R.drawable.ic_tile_on : R.drawable.ic_tile_off));
         t.updateTile();
     }
 }

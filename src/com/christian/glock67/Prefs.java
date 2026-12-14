@@ -20,6 +20,5 @@ public final class Prefs {
     public static int opacity(Context c) { return get(c).getInt("opacity", 255); }
     public static int dx(Context c) { return get(c).getInt("dx", 0); }
     public static int dy(Context c) { return get(c).getInt("dy", 0); }
-    public static boolean mini(Context c) { return get(c).getBoolean("mini", true); }
     public static String png(Context c) { return get(c).getString("png", ""); }
 }

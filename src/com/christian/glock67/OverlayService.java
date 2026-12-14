@@ -13,12 +13,8 @@ import android.os.Build;
 import android.os.IBinder;
 import android.provider.Settings;
 import android.view.Gravity;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.TextView;
-import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 
 public class OverlayService extends Service implements SharedPreferences.OnSharedPreferenceChangeListener {
     public static final String ACTION_TOGGLE = "com.christian.glock67.TOGGLE";
@@ -27,9 +23,6 @@ public class OverlayService extends Service implements SharedPreferences.OnShare
     private WindowManager wm;
     private CrosshairView crosshair;
     private WindowManager.LayoutParams crossParams;
-    private TextView miniBtn;
-    private WindowManager.LayoutParams miniParams;
-    private boolean crossVisible = true;
 
     public static void toggle(Context c) {
         if (running) {
@@ -53,7 +46,6 @@ public class OverlayService extends Service implements SharedPreferences.OnShare
         startForeground(67, buildNotification());
         Prefs.get(this).registerOnSharedPreferenceChangeListener(this);
         showCrosshair();
-        if (Prefs.mini(this)) showMini();
         GlockTileService.requestUpdate(this);
     }
 
@@ -69,16 +61,11 @@ public class OverlayService extends Service implements SharedPreferences.OnShare
         running = false;
         Prefs.get(this).unregisterOnSharedPreferenceChangeListener(this);
         removeView(crosshair); crosshair = null;
-        removeView(miniBtn); miniBtn = null;
         GlockTileService.requestUpdate(this);
         super.onDestroy();
     }
 
     @Override public void onSharedPreferenceChanged(SharedPreferences sp, String key) {
-        if ("mini".equals(key)) {
-            if (Prefs.mini(this) && miniBtn == null) showMini();
-            if (!Prefs.mini(this) && miniBtn != null) { removeView(miniBtn); miniBtn = null; }
-        }
         applyCrosshair();
     }
 
@@ -109,61 +96,6 @@ public class OverlayService extends Service implements SharedPreferences.OnShare
         try { wm.updateViewLayout(crosshair, crossParams); } catch (Exception ignored) {}
         crosshair.configure(Prefs.style(this), Prefs.color(this), dp(Prefs.sizeDp(this)),
                 dp(Prefs.thickDp(this)), Prefs.rotation(this), Prefs.opacity(this), Prefs.png(this));
-        crosshair.setVisibility(crossVisible ? View.VISIBLE : View.INVISIBLE);
-    }
-
-    private void showMini() {
-        miniBtn = new TextView(this);
-        miniBtn.setText("◎");
-        miniBtn.setTextColor(Color.WHITE);
-        miniBtn.setTextSize(20);
-        miniBtn.setGravity(Gravity.CENTER);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(Color.argb(200, 17, 24, 39));
-        bg.setStroke((int) dp(1.5f), Color.rgb(34, 197, 94));
-        miniBtn.setBackground(bg);
-        int s = (int) dp(46);
-        miniParams = new WindowManager.LayoutParams(s, s,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                PixelFormat.TRANSLUCENT);
-        miniParams.gravity = Gravity.TOP | Gravity.START;
-        miniParams.x = (int) dp(16);
-        miniParams.y = (int) dp(120);
-        miniBtn.setOnTouchListener(new View.OnTouchListener() {
-            float downX, downY; int startX, startY; long downAt;
-            @Override public boolean onTouch(View v, MotionEvent e) {
-                switch (e.getAction()) {
-                    case MotionEvent.ACTION_DOWN:
-                        downX = e.getRawX(); downY = e.getRawY();
-                        startX = miniParams.x; startY = miniParams.y;
-                        downAt = System.currentTimeMillis();
-                        return true;
-                    case MotionEvent.ACTION_MOVE:
-                        miniParams.x = startX + (int) (e.getRawX() - downX);
-                        miniParams.y = startY + (int) (e.getRawY() - downY);
-                        try { wm.updateViewLayout(miniBtn, miniParams); } catch (Exception ignored) {}
-                        return true;
-                    case MotionEvent.ACTION_UP:
-                        float moved = Math.abs(e.getRawX() - downX) + Math.abs(e.getRawY() - downY);
-                        if (moved < dp(10)) {
-                            if (System.currentTimeMillis() - downAt > 600) {
-                                Intent i = new Intent(OverlayService.this, MainActivity.class);
-                                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                startActivity(i);
-                            } else {
-                                crossVisible = !crossVisible;
-                                applyCrosshair();
-                            }
-                        }
-                        return true;
-                }
-                return false;
-            }
-        });
-        try { wm.addView(miniBtn, miniParams); } catch (Exception ignored) {}
     }
 
     private void removeView(View v) {
@@ -187,7 +119,7 @@ public class OverlayService extends Service implements SharedPreferences.OnShare
                 ? new Notification.Builder(this, ch) : new Notification.Builder(this);
         return b.setContentTitle("67 Glock ligada")
                 .setContentText("Mira flutuante ativa · toque pra abrir")
-                .setSmallIcon(R.drawable.ic_tile)
+                .setSmallIcon(R.drawable.ic_tile_on)
                 .setContentIntent(openPi)
                 .setOngoing(true)
                 .addAction(new Notification.Action.Builder(null, "Desligar", togPi).build())

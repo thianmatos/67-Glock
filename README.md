@@ -9,8 +9,8 @@ Agradeço imensamente pela confiança no meu app de mira flutuante! Ele foi dese
 - Mira flutuante sobre jogos e apps, com 32 estilos prontos
 - Use seu próprio PNG como mira
 - Cor, tamanho, espessura, rotação, opacidade e posição ajustáveis
-- Liga e desliga pelo bloco **67 Glock** no painel de controle (segurar o bloco abre a configuração — o app não fica na gaveta de apps)
-- Botão flutuante opcional e 3 perfis, um por jogo
+- Liga e desliga pelo bloco **67 Glock** no painel de controle (segurar o bloco abre a configuração)
+- Ícone do app na tela de apps e 3 perfis, um por jogo
 - Atualização pelo próprio app: toque no logo pra verificar
 
 ## Instalação

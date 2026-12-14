@@ -13,11 +13,11 @@ import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -70,14 +70,18 @@ public class MainActivity extends Activity {
         hg.setCornerRadius(dp(28));
         header.setBackground(hg);
         header.setElevation(dp(3));
+        boolean night = (getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
         ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.ic_launcher);
+        logo.setImageResource(night ? R.drawable.logo_white : R.drawable.logo_black);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         GradientDrawable logoBg = new GradientDrawable();
-        logoBg.setColor(Color.WHITE); logoBg.setCornerRadius(dp(16));
+        logoBg.setColor(night ? Color.rgb(15,23,42) : Color.WHITE); logoBg.setCornerRadius(dp(16));
         logo.setBackground(logoBg); logo.setClipToOutline(true);
         logo.setContentDescription("67 Glock — toque pra verificar atualização");
         logo.setOnClickListener(v -> updater.logoTap());
-        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams((int)dp(56),(int)dp(56));
+        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams((int)dp(84),(int)dp(67));
         logoLp.setMargins(0,0,0,(int)dp(12));
         header.addView(logo, logoLp);
         TextView chip = text("  Configuração  ", 12, true, Color.rgb(30,64,175));
@@ -135,8 +139,7 @@ public class MainActivity extends Activity {
 
         LinearLayout howCard = card();
         howCard.addView(section("Como funciona"));
-        howCard.addView(text("Este app não fica na gaveta de apps. "
-                + "Adicione o bloco \u201c67 Glock\u201d no painel de controle da Samsung "
+        howCard.addView(text("Adicione o bloco \u201c67 Glock\u201d no painel de controle da Samsung "
                 + "(deslize o painel pra baixo \u2192 lápis/editar botões \u2192 arraste o 67 Glock). "
                 + "Toque no bloco liga/desliga a mira; segurar o bloco abre esta configuração.",
                 13, false, Color.rgb(100,116,139)));
@@ -196,26 +199,60 @@ public class MainActivity extends Activity {
             sw.setOnClickListener(v -> { sp().edit().putInt("color", col).apply(); refreshPreview(); });
             colorRow.addView(sw);
         }
-        colorCard.addView(colorRow);
+        HorizontalScrollView colorScroll = new HorizontalScrollView(this);
+        colorScroll.setHorizontalScrollBarEnabled(false);
+        colorScroll.addView(colorRow);
+        colorCard.addView(colorScroll);
+        colorCard.addView(text("Arraste pra escolher qualquer cor:", 13, false, Color.rgb(100,116,139)));
+        final View huePreview = new View(this);
+        GradientDrawable hueBg = new GradientDrawable();
+        hueBg.setShape(GradientDrawable.OVAL);
+        hueBg.setColor(Prefs.color(this));
+        hueBg.setStroke((int) dp(1.5f), Color.rgb(148,163,184));
+        huePreview.setBackground(hueBg);
+        LinearLayout hueRow = new LinearLayout(this);
+        hueRow.setOrientation(LinearLayout.HORIZONTAL);
+        hueRow.setGravity(Gravity.CENTER_VERTICAL);
+        SeekBar hueBar = new SeekBar(this);
+        hueBar.setMax(359);
+        float[] hsv = new float[3];
+        Color.colorToHSV(Prefs.color(this), hsv);
+        hueBar.setProgress((int) hsv[0]);
+        GradientDrawable rainbow = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.RED, Color.YELLOW, Color.GREEN, Color.CYAN, Color.BLUE, Color.MAGENTA, Color.RED});
+        rainbow.setCornerRadius(dp(999));
+        hueBar.setProgressDrawable(rainbow);
+        hueBar.setThumb(null);
+        hueBar.setMinimumHeight((int) dp(28));
+        hueBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
+                if (!fromUser) return;
+                int col = Color.HSVToColor(new float[]{p, 1f, 1f});
+                hueBg.setColor(col);
+                sp().edit().putInt("color", col).apply();
+                refreshPreview();
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) {}
+            @Override public void onStopTrackingTouch(SeekBar s) {}
+        });
+        hueRow.addView(hueBar, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams hpLp = new LinearLayout.LayoutParams((int) dp(34), (int) dp(34));
+        hpLp.setMargins((int) dp(10), (int) dp(4), (int) dp(4), (int) dp(4));
+        hueRow.addView(huePreview, hpLp);
+        colorCard.addView(hueRow);
         root.addView(colorCard);
 
         // Sliders
         LinearLayout ajustesCard = card();
         ajustesAnchor = ajustesCard;
         ajustesCard.addView(section("Ajustes"));
-        addSlider(ajustesCard, "Tamanho", 16, 140, Prefs.sizeDp(this), "size");
+        addSlider(ajustesCard, "Escala da mira (tamanho)", 8, 220, Prefs.sizeDp(this), "size");
         addSlider(ajustesCard, "Espessura", 1, 10, Prefs.thickDp(this), "thick");
         addSlider(ajustesCard, "Rotação (°)", 0, 359, Prefs.rotation(this), "rotation");
         addSlider(ajustesCard, "Opacidade", 30, 255, Prefs.opacity(this), "opacity");
         addSlider(ajustesCard, "Posição horizontal (X)", -200, 200, Prefs.dx(this), "dx");
         addSlider(ajustesCard, "Posição vertical (Y)", -200, 200, Prefs.dy(this), "dy");
 
-        CheckBox miniCb = new CheckBox(this);
-        miniCb.setText("Botão flutuante (toque mostra/esconde a mira, segurar abre o app)");
-        miniCb.setChecked(Prefs.mini(this));
-        miniCb.setOnCheckedChangeListener((v, checked) ->
-                sp().edit().putBoolean("mini", checked).apply());
-        ajustesCard.addView(miniCb);
         root.addView(ajustesCard);
 
         // Perfis
