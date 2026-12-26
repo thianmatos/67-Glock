@@ -18,8 +18,11 @@ public class GlockTileService extends TileService {
         } catch (Exception ignored) {}
     }
 
-    @Override public void onStartListening() { super.onStartListening(); OverlayService.ensureState(this); refresh(); }
-    @Override public void onTileAdded() { super.onTileAdded(); refresh(); }
+    /** Painel abriu: o tile mostra o servico real, nao a preferencia
+     *  salva. App fechado pelos recentes/processo morto = desligado,
+     *  sem ressuscitar a mira so por abrir o painel. */
+    @Override public void onStartListening() { super.onStartListening(); OverlayService.syncState(this); refresh(); }
+    @Override public void onTileAdded() { super.onTileAdded(); OverlayService.syncState(this); refresh(); }
 
     @Override public void onClick() {
         super.onClick();
@@ -40,6 +43,7 @@ public class GlockTileService extends TileService {
             }
             return;
         }
+        OverlayService.syncState(this);
         OverlayService.toggle(this);
         refresh();
         new android.os.Handler(android.os.Looper.getMainLooper())

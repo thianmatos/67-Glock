@@ -357,7 +357,7 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (Prefs.isDark(this) != builtDark) { recreate(); return; }
-        OverlayService.ensureState(this);
+        OverlayService.syncState(this);
         refreshHeader();
         refreshPreview();
         // Anuncia versao nova ao abrir e ao voltar pra tela principal.
